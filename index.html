@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prabhu Book House — Books, Printing & Stationery</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1208;--cream:#faf6ef;--warm:#f4ede0;
+  --gold:#c9a84c;--gold-light:#e8c96a;--gold-dark:#9e7a28;
+  --rust:#b5451b;--sage:#4a6741;--muted:#7a6a58;
+  --border:rgba(26,18,8,0.12);--white:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.7s ease,visibility 0.7s ease;}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-logo{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--cream);letter-spacing:-1px;}
+.loader-logo span{color:var(--gold);}
+.loader-tagline{font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:rgba(250,246,239,0.4);margin-top:10px;}
+.loader-bar-wrap{width:200px;height:2px;background:rgba(250,246,239,0.12);border-radius:2px;margin-top:36px;overflow:hidden;}
+.loader-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:2px;animation:loadBar 2s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes loadBar{0%{width:0;}100%{width:100%;}}
+
+/* PROGRESS LINE */
+.progress-line{position:fixed;top:0;left:0;height:2.5px;background:linear-gradient(90deg,var(--gold),var(--rust));z-index:9998;width:0;transition:width 0.15s linear;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(250,246,239,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:68px;transition:box-shadow 0.3s;}
+nav.scrolled{box-shadow:0 4px 24px rgba(26,18,8,0.1);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;line-height:1.1;}
+.nav-logo-sub{font-size:0.58rem;font-family:'Inter',sans-serif;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:0.87rem;font-weight:500;transition:color 0.2s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1.5px;background:var(--gold);transition:width 0.3s;}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a:hover::after{width:100%;}
+.btn-nav{background:var(--ink);color:var(--cream);padding:9px 20px;border-radius:40px;font-size:0.82rem;font-weight:600;text-decoration:none;transition:0.25s;display:flex;align-items:center;gap:8px;}
+.btn-nav:hover{background:var(--gold-dark);transform:translateY(-1px);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;border:none;background:none;padding:4px;}
+.hamburger span{width:24px;height:2px;background:var(--ink);display:block;border-radius:2px;}
+
+/* SHIMMER */
+@keyframes shimmer{0%{background-position:200% center;}100%{background-position:-200% center;}}
+.shimmer-text{background:linear-gradient(90deg,var(--gold-dark),var(--gold-light),var(--gold),var(--gold-dark));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 5% 60px;background:var(--cream);position:relative;overflow:hidden;}
+.hero-bg-circle{position:absolute;border-radius:50%;pointer-events:none;}
+.hero-bg-circle.c1{width:700px;height:700px;right:-200px;top:-150px;background:radial-gradient(circle,rgba(201,168,76,0.1) 0%,transparent 70%);}
+.hero-bg-circle.c2{width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(181,69,27,0.07) 0%,transparent 70%);}
+.hero-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%;}
+
+/* hero text entrance */
+.hero-eyebrow{font-size:0.75rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;opacity:0;transform:translateY(20px);animation:fadeUp 0.7s 2.2s forwards;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,4.5vw,4rem);font-weight:900;line-height:1.08;margin-bottom:1.4rem;opacity:0;transform:translateY(20px);animation:fadeUp 0.7s 2.4s forwards;}
+.hero-title em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.8;max-width:480px;margin-bottom:2.5rem;opacity:0;transform:translateY(20px);animation:fadeUp 0.7s 2.6s forwards;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;transform:translateY(20px);animation:fadeUp 0.7s 2.8s forwards;}
+.btn-primary{background:var(--ink);color:var(--cream);padding:14px 32px;border-radius:40px;font-size:0.92rem;font-weight:600;text-decoration:none;transition:0.25s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary:hover{background:var(--gold-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,18,8,0.2);}
+.btn-outline{border:2px solid var(--ink);color:var(--ink);padding:13px 30px;border-radius:40px;font-size:0.92rem;font-weight:500;text-decoration:none;transition:0.25s;}
+.btn-outline:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px);}
+.hero-stats{display:flex;gap:44px;margin-top:3rem;opacity:0;transform:translateY(20px);animation:fadeUp 0.7s 3s forwards;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;}
+.stat-label{font-size:0.75rem;color:var(--muted);margin-top:3px;}
+
+/* HERO BOOK STACK — fixed, no overlap */
+.hero-visual{opacity:0;transform:translateX(40px);animation:fadeLeft 0.8s 2.3s forwards;}
+.book-stack{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+/* gentle vertical offset — no negative margins */
+.book-stack-col{display:flex;flex-direction:column;gap:14px;}
+.book-stack-col.col-right{padding-top:32px;}
+.book-card-hero{background:var(--white);border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(26,18,8,0.1);transition:transform 0.35s,box-shadow 0.35s;text-decoration:none;color:inherit;display:block;}
+.book-card-hero:hover{transform:translateY(-7px);box-shadow:0 20px 44px rgba(26,18,8,0.18);}
+/* hero card image area = fixed-height coloured box */
+.hero-cover{width:100%;height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hero-cover svg{width:auto;height:160px;max-width:110px;filter:drop-shadow(4px 6px 12px rgba(0,0,0,0.35));transition:transform 0.4s;}
+.book-card-hero:hover .hero-cover svg{transform:scale(1.06) translateY(-3px);}
+.hero-cover-photo{width:100%;height:100%;object-fit:cover;display:block;}
+.hero-card-info{padding:13px 15px;}
+.hero-card-title{font-family:'Playfair Display',serif;font-size:0.88rem;font-weight:700;margin-bottom:2px;}
+.hero-card-author{font-size:0.72rem;color:var(--muted);}
+
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+@keyframes fadeLeft{to{opacity:1;transform:translateX(0);}}
+
+/* TICKER */
+.ticker{background:var(--ink);color:var(--cream);padding:13px 0;overflow:hidden;}
+.ticker-track{display:flex;width:max-content;animation:ticker 30s linear infinite;}
+.ticker-track:hover{animation-play-state:paused;}
+.ticker-item{white-space:nowrap;padding:0 50px;font-size:0.8rem;letter-spacing:0.6px;opacity:0.75;display:flex;align-items:center;}
+.ticker-item::before{content:'✦';color:var(--gold);font-size:0.7rem;margin-right:50px;}
+@keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SHARED */
+.section-eyebrow{font-size:0.73rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;line-height:1.2;}
+.section-title em{font-style:italic;color:var(--muted);}
+
+/* CATEGORIES */
+.categories-strip{background:var(--warm);padding:80px 5%;}
+.cats-inner{max-width:1300px;margin:0 auto;}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:16px;margin-top:44px;}
+.cat-card{background:var(--white);border-radius:18px;padding:28px 16px;text-align:center;text-decoration:none;color:var(--ink);border:1.5px solid transparent;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.cat-card:hover{border-color:var(--gold);transform:translateY(-6px) scale(1.02);box-shadow:0 16px 40px rgba(201,168,76,0.18);}
+.cat-icon{font-size:2.4rem;transition:transform 0.3s;}
+.cat-card:hover .cat-icon{transform:scale(1.15) rotate(-5deg);}
+.cat-name{font-size:0.87rem;font-weight:600;}
+.cat-count{font-size:0.7rem;color:var(--muted);}
+
+/* ─── BOOKS GRID ─── */
+.books-section{padding:90px 5%;background:var(--cream);}
+.books-inner{max-width:1300px;margin:0 auto;}
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px;margin-top:50px;}
+
+/* Each book card: self-contained vertical block — image on top, info below */
+.book-card{
+  background:var(--white);border-radius:18px;overflow:hidden;
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:transform 0.35s cubic-bezier(.34,1.2,.64,1),box-shadow 0.35s;
+  cursor:pointer;position:relative;
+}
+.book-card:hover{transform:translateY(-8px);box-shadow:0 20px 48px rgba(26,18,8,0.14);}
+
+/* Book cover area: coloured bg + centred SVG cover — always 260px tall */
+.book-cover-area{
+  width:100%;height:260px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.book-cover-area svg{
+  height:220px;width:auto;max-width:140px;
+  filter:drop-shadow(5px 8px 18px rgba(0,0,0,0.45));
+  transition:transform 0.45s ease;
+  position:relative;z-index:1;
+}
+.book-card:hover .book-cover-area svg{transform:scale(1.06) translateY(-5px);}
+
+/* shine overlay */
+.book-shine{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1) 0%,transparent 55%);opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:2;}
+.book-card:hover .book-shine{opacity:1;}
+
+/* badge */
+.book-badge{position:absolute;top:12px;left:12px;font-size:0.67rem;font-weight:700;padding:4px 11px;border-radius:20px;letter-spacing:0.6px;z-index:3;background:var(--gold);color:var(--ink);}
+.book-badge.new{background:var(--rust);color:#fff;}
+.book-badge.spiritual{background:var(--sage);color:#fff;}
+
+/* book info block */
+.book-info{padding:18px 18px 16px;display:flex;flex-direction:column;flex:1;}
+.book-cat{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1.8px;color:var(--gold);margin-bottom:6px;}
+.stars{color:var(--gold);font-size:0.8rem;letter-spacing:1px;margin-bottom:6px;}
+.book-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.3;margin-bottom:4px;}
+.book-author{font-size:0.78rem;color:var(--muted);margin-bottom:12px;}
+.book-price-row{display:flex;align-items:baseline;gap:8px;margin-top:auto;}
+.book-price{font-size:1.1rem;font-weight:700;}
+.book-price-orig{font-size:0.78rem;color:var(--muted);text-decoration:line-through;}
+.book-card-btn{
+  display:block;margin-top:12px;
+  background:var(--ink);color:var(--cream);
+  text-align:center;text-decoration:none;
+  padding:10px 0;border-radius:30px;
+  font-size:0.8rem;font-weight:600;
+  transition:background 0.25s;
+}
+.book-card-btn:hover{background:var(--gold-dark);}
+
+/* PRINTING */
+.print-section{background:var(--ink);color:var(--cream);padding:90px 5%;}
+.print-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center;}
+.print-eyebrow{font-size:0.73rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.print-title{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.2vw,2.9rem);font-weight:900;line-height:1.15;margin-bottom:18px;}
+.print-sub{color:rgba(250,246,239,0.65);line-height:1.8;margin-bottom:36px;font-size:0.95rem;}
+.print-sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:36px;}
+.print-size{border:1px solid rgba(250,246,239,0.18);border-radius:14px;padding:18px 6px;text-align:center;cursor:pointer;transition:all 0.3s cubic-bezier(.34,1.3,.64,1);}
+.print-size:hover,.print-size.active{border-color:var(--gold);background:rgba(201,168,76,0.12);transform:translateY(-4px);}
+.print-size-label{font-size:1.2rem;font-weight:700;font-family:'Playfair Display',serif;}
+.print-size-desc{font-size:0.6rem;color:rgba(250,246,239,0.45);margin-top:4px;}
+.print-features{display:flex;flex-direction:column;gap:13px;}
+.print-feat{display:flex;align-items:center;gap:12px;font-size:0.88rem;color:rgba(250,246,239,0.78);}
+.print-feat-icon{width:22px;height:22px;background:rgba(201,168,76,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;}
+.print-visual{display:flex;align-items:center;justify-content:center;}
+.paper-wrap{position:relative;width:260px;height:340px;margin:auto;}
+.paper-sheet{position:absolute;width:100%;border-radius:10px;background:var(--white);box-shadow:0 6px 30px rgba(0,0,0,0.35);}
+.paper-sheet.p3{height:330px;top:0;left:0;animation:paperFloat 4s ease-in-out infinite;}
+.paper-sheet.p2{height:330px;top:8px;left:7px;transform:rotate(2deg);background:#f0dfc4;z-index:-1;animation:paperFloat2 4s ease-in-out infinite;}
+.paper-sheet.p1{height:330px;top:16px;left:14px;transform:rotate(4deg);background:#e4ceaf;z-index:-2;animation:paperFloat3 4s ease-in-out infinite;}
+@keyframes paperFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes paperFloat2{0%,100%{transform:rotate(2deg);}50%{transform:rotate(2deg) translateY(-5px);}}
+@keyframes paperFloat3{0%,100%{transform:rotate(4deg);}50%{transform:rotate(4deg) translateY(-3px);}}
+.paper-content{padding:28px 24px;}
+.paper-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.paper-logo-dot{width:28px;height:28px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+.paper-logo-text{font-family:'Playfair Display',serif;font-size:0.7rem;font-weight:700;color:var(--ink);line-height:1.3;}
+.paper-line{height:1.5px;background:rgba(26,18,8,0.08);border-radius:1px;margin-bottom:10px;}
+.paper-line.h{height:3px;background:rgba(26,18,8,0.14);width:75%;margin-bottom:14px;}
+.paper-line.sm{width:50%;}.paper-line.md{width:70%;}.paper-line.lg{width:90%;}.paper-line.xl{width:95%;}
+
+/* STATIONERY */
+.stationery-section{background:var(--warm);padding:90px 5%;}
+.stat-inner{max-width:1300px;margin:0 auto;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px;margin-top:50px;}
+.stat-card{background:var(--white);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);transition:all 0.35s cubic-bezier(.34,1.2,.64,1);border:1px solid var(--border);}
+.stat-card:hover{transform:translateY(-7px);box-shadow:0 18px 44px rgba(26,18,8,0.12);}
+.stat-card-img{overflow:hidden;height:190px;}
+.stat-card-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s;display:block;}
+.stat-card:hover .stat-card-img img{transform:scale(1.07);}
+.stat-card-info{padding:16px;}
+.stat-card-name{font-weight:600;font-size:0.9rem;margin-bottom:4px;}
+.stat-card-sub{font-size:0.76rem;color:var(--muted);}
+.stat-card-price{font-size:0.98rem;font-weight:700;margin-top:10px;color:var(--gold-dark);}
+
+/* TESTIMONIALS */
+.testimonials{padding:90px 5%;background:var(--cream);}
+.test-inner{max-width:1300px;margin:0 auto;}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:50px;}
+.test-card{background:var(--white);border-radius:20px;padding:34px;border:1px solid var(--border);position:relative;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;}
+.test-card::before{content:'"';position:absolute;top:-10px;right:20px;font-family:'Playfair Display',serif;font-size:8rem;color:rgba(201,168,76,0.1);line-height:1;pointer-events:none;}
+.test-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(26,18,8,0.1);}
+.test-stars{color:var(--gold);font-size:0.85rem;margin-bottom:14px;}
+.test-quote{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;line-height:1.7;margin-bottom:24px;}
+.test-author{display:flex;align-items:center;gap:12px;}
+.test-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.test-name{font-weight:600;font-size:0.87rem;}
+.test-role{font-size:0.74rem;color:var(--muted);}
+
+/* CTA */
+.cta-section{background:var(--ink);padding:100px 5%;text-align:center;position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,0.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse 4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.15);}}
+.cta-inner{max-width:720px;margin:0 auto;position:relative;z-index:1;}
+.cta-eyebrow{font-size:0.73rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.cta-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:var(--cream);margin-bottom:18px;line-height:1.15;}
+.cta-sub{color:rgba(250,246,239,0.6);font-size:0.98rem;line-height:1.8;margin-bottom:46px;}
+.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn-wa{background:#25D366;color:white;padding:16px 36px;border-radius:40px;font-size:0.98rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:0.25s;box-shadow:0 4px 20px rgba(37,211,102,0.3);}
+.btn-wa:hover{background:#20b858;transform:translateY(-3px);box-shadow:0 10px 30px rgba(37,211,102,0.45);}
+.btn-mail{border:2px solid rgba(250,246,239,0.3);color:var(--cream);padding:15px 34px;border-radius:40px;font-size:0.98rem;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:0.25s;}
+.btn-mail:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px);}
+.contact-info{display:flex;gap:40px;justify-content:center;margin-top:50px;flex-wrap:wrap;}
+.contact-item{color:rgba(250,246,239,0.6);font-size:0.85rem;display:flex;align-items:center;gap:8px;}
+.contact-item strong{color:var(--cream);}
+
+/* FOOTER */
+footer{background:#120d05;color:var(--cream);padding:64px 5% 28px;}
+.footer-inner{max-width:1300px;margin:0 auto;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:50px;margin-bottom:50px;}
+.footer-brand-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;}
+.footer-brand-name span{color:var(--gold);}
+.footer-brand-sub{font-size:0.58rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:2px;}
+.footer-brand-desc{font-size:0.85rem;color:rgba(250,246,239,0.5);line-height:1.75;margin-top:14px;max-width:280px;}
+.footer-heading{font-weight:600;font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-links a{text-decoration:none;color:rgba(250,246,239,0.55);font-size:0.85rem;transition:color 0.2s;}
+.footer-links a:hover{color:var(--cream);}
+.footer-contact{margin-top:20px;display:flex;flex-direction:column;gap:8px;}
+.footer-contact-item{font-size:0.8rem;color:rgba(250,246,239,0.5);}
+.footer-bottom{border-top:1px solid rgba(250,246,239,0.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:rgba(250,246,239,0.35);}
+.footer-socials{display:flex;gap:20px;}
+.footer-socials a{color:rgba(250,246,239,0.35);text-decoration:none;font-size:0.8rem;transition:color 0.2s;}
+.footer-socials a:hover{color:var(--gold);}
+
+/* FLOATING WA */
+.whatsapp-float{position:fixed;bottom:28px;right:28px;z-index:200;width:60px;height:60px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 24px rgba(37,211,102,0.5);animation:waBounce 2.5s ease-in-out infinite;}
+.whatsapp-float:hover{animation:none;transform:scale(1.12);box-shadow:0 8px 32px rgba(37,211,102,0.65);}
+@keyframes waBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.whatsapp-float svg{width:30px;height:30px;fill:white;}
+.wa-pulse{position:absolute;width:100%;height:100%;border-radius:50%;background:#25D366;animation:waPulse 2.5s ease-out infinite;}
+@keyframes waPulse{0%{transform:scale(1);opacity:0.6;}100%{transform:scale(1.8);opacity:0;}}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-28px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.reveal-left.visible{opacity:1;transform:translateX(0);}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;text-align:center;}
+  .hero-sub{margin:0 auto 2.5rem;}
+  .hero-btns{justify-content:center;}
+  .hero-stats{justify-content:center;}
+  .hero-visual{display:none;}
+  .print-inner{grid-template-columns:1fr;}
+  .print-visual{display:none;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+@media(max-width:600px){
+  .footer-grid{grid-template-columns:1fr;}
+  .cat-grid{grid-template-columns:repeat(3,1fr);}
+  .print-sizes{grid-template-columns:repeat(3,1fr);}
+  .footer-bottom{flex-direction:column;gap:14px;text-align:center;}
+  .cta-buttons{flex-direction:column;align-items:center;}
+  .contact-info{flex-direction:column;gap:16px;}
+  .books-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;}
+  .book-cover-area{height:200px;}
+  .book-cover-area svg{height:170px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── LOADER ─── -->
+<div id="loader">
+  <div class="loader-logo">Prabhu <span>Book</span> House</div>
+  <div class="loader-tagline">Books · Printing · Stationery</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<div class="progress-line" id="progressLine"></div>
+
+<!-- ─── NAV ─── -->
+<nav id="mainNav">
+  <a class="nav-logo" href="#">
+    <span>Prabhu <span class="shimmer-text">Book</span> House</span>
+    <span class="nav-logo-sub">Books · Printing · Stationery</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#books">Books</a></li>
+    <li><a href="#printing">Printing</a></li>
+    <li><a href="#stationery">Stationery</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="https://wa.me/919876543210?text=Hi%20Prabhu%20Book%20House!" class="btn-nav" target="_blank">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    WhatsApp Us
+  </a>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="home">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Bengaluru's most loved bookstore</p>
+      <h1 class="hero-title">Where every page<br>tells a <em>story</em></h1>
+      <p class="hero-sub">Prabhu Book House brings you curated bestsellers, spiritual wisdom, self-help classics, premium stationery and A0–A4 professional printing — all under one roof.</p>
+      <div class="hero-btns">
+        <a href="#books" class="btn-primary">Explore Books →</a>
+        <a href="#printing" class="btn-outline">Printing Services</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num" data-target="5000">0</div><div class="stat-label">Books in stock</div></div>
+        <div class="stat-item"><div class="stat-num">A0–A4</div><div class="stat-label">Print sizes</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="10">0</div><div class="stat-label">Years trusted</div></div>
+      </div>
+    </div>
+
+    <!-- HERO VISUAL — two columns, right col padded down -->
+    <div class="hero-visual">
+      <div class="book-stack">
+        <div class="book-stack-col col-left">
+          <!-- Card 1: Atomic Habits -->
+          <a class="book-card-hero" href="#books">
+            <div class="hero-cover" style="background:#1c2a4a;">
+              <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="180" rx="4" fill="#2d3f6e"/>
+                <rect x="8" y="8" width="104" height="164" rx="3" fill="#1c2a4a" stroke="#4a6fa5" stroke-width="1"/>
+                <text x="60" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#e8c96a">ATOMIC</text>
+                <text x="60" y="68" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#e8c96a">HABITS</text>
+                <circle cx="60" cy="105" r="22" fill="none" stroke="#4a9fd4" stroke-width="2"/>
+                <circle cx="60" cy="105" r="14" fill="none" stroke="#4a9fd4" stroke-width="1.5"/>
+                <circle cx="60" cy="105" r="6" fill="#4a9fd4"/>
+                <line x1="60" y1="79" x2="60" y2="83" stroke="#4a9fd4" stroke-width="2"/>
+                <line x1="60" y1="127" x2="60" y2="131" stroke="#4a9fd4" stroke-width="2"/>
+                <line x1="34" y1="105" x2="38" y2="105" stroke="#4a9fd4" stroke-width="2"/>
+                <line x1="82" y1="105" x2="86" y2="105" stroke="#4a9fd4" stroke-width="2"/>
+                <text x="60" y="152" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#a0b4cc">James Clear</text>
+              </svg>
+            </div>
+            <div class="hero-card-info"><div class="hero-card-title">Atomic Habits</div><div class="hero-card-author">James Clear</div></div>
+          </a>
+          <!-- Card 3: Rich Dad Poor Dad -->
+          <a class="book-card-hero" href="#books">
+            <div class="hero-cover" style="background:#0a2e0a;">
+              <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="180" rx="4" fill="#1a5c1a"/>
+                <rect x="6" y="6" width="108" height="168" rx="3" fill="#0d3d0d"/>
+                <text x="60" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#f5c518">RICH DAD</text>
+                <text x="60" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#f5c518">POOR DAD</text>
+                <rect x="22" y="58" width="76" height="1.5" fill="#f5c518" opacity="0.5"/>
+                <text x="60" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#c8e6c9">What the Rich Teach</text>
+                <text x="60" y="88" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#c8e6c9">Their Kids About Money</text>
+                <rect x="38" y="102" width="44" height="44" rx="3" fill="none" stroke="#f5c518" stroke-width="1.5"/>
+                <text x="60" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#f5c518">$</text>
+                <text x="60" y="164" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#81c784">Robert T. Kiyosaki</text>
+              </svg>
+            </div>
+            <div class="hero-card-info"><div class="hero-card-title">Rich Dad Poor Dad</div><div class="hero-card-author">Robert Kiyosaki</div></div>
+          </a>
+        </div>
+        <div class="book-stack-col col-right">
+          <!-- Card 2: The Power of Now -->
+          <a class="book-card-hero" href="#books">
+            <div class="hero-cover" style="background:#3d2a0a;">
+              <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="180" rx="4" fill="#6b4c1e"/>
+                <rect x="7" y="7" width="106" height="166" rx="3" fill="#3d2a0a"/>
+                <circle cx="60" cy="72" r="30" fill="none" stroke="#e8c96a" stroke-width="1.5" opacity="0.6"/>
+                <circle cx="60" cy="72" r="20" fill="none" stroke="#e8c96a" stroke-width="1" opacity="0.8"/>
+                <circle cx="60" cy="72" r="8" fill="#e8c96a" opacity="0.9"/>
+                <text x="60" y="118" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="bold" fill="#e8c96a">THE POWER</text>
+                <text x="60" y="132" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="bold" fill="#e8c96a">OF NOW</text>
+                <text x="60" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#d4a76a">Eckhart Tolle</text>
+              </svg>
+            </div>
+            <div class="hero-card-info"><div class="hero-card-title">The Power of Now</div><div class="hero-card-author">Eckhart Tolle</div></div>
+          </a>
+          <!-- Card 4: Premium Stationery (photo) -->
+          <a class="book-card-hero" href="#stationery">
+            <div class="hero-cover" style="background:#f4ede0;padding:0;">
+              <img class="hero-cover-photo" src="https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400&h=180&fit=crop&q=80" alt="Premium Stationery" loading="lazy">
+            </div>
+            <div class="hero-card-info"><div class="hero-card-title">Premium Stationery</div><div class="hero-card-author">Pens · Colours · More</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Free Home Delivery above ₹499</span>
+    <span class="ticker-item">A0 to A4 Premium Colour Printing</span>
+    <span class="ticker-item">New Arrivals Every Week</span>
+    <span class="ticker-item">Academic Books &amp; Notes</span>
+    <span class="ticker-item">Colour Pencils · Crayons · Sketch Pens</span>
+    <span class="ticker-item">Best Price Guarantee</span>
+    <span class="ticker-item">Spiritual &amp; Wellness Books</span>
+    <span class="ticker-item">Bulk Order Discounts up to 30%</span>
+    <span class="ticker-item">Free Home Delivery above ₹499</span>
+    <span class="ticker-item">A0 to A4 Premium Colour Printing</span>
+    <span class="ticker-item">New Arrivals Every Week</span>
+    <span class="ticker-item">Academic Books &amp; Notes</span>
+    <span class="ticker-item">Colour Pencils · Crayons · Sketch Pens</span>
+    <span class="ticker-item">Best Price Guarantee</span>
+    <span class="ticker-item">Spiritual &amp; Wellness Books</span>
+    <span class="ticker-item">Bulk Order Discounts up to 30%</span>
+  </div>
+</div>
+
+<!-- ─── CATEGORIES ─── -->
+<div class="categories-strip" id="categories">
+  <div class="cats-inner">
+    <div class="reveal"><p class="section-eyebrow">Browse by category</p><h2 class="section-title">Find your <em>perfect read</em></h2></div>
+    <div class="cat-grid">
+      <a class="cat-card reveal" href="#books" style="transition-delay:.05s"><div class="cat-icon">📈</div><div class="cat-name">Self Help</div><div class="cat-count">320+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.1s"><div class="cat-icon">💰</div><div class="cat-name">Finance</div><div class="cat-count">210+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.15s"><div class="cat-icon">🕉️</div><div class="cat-name">Spiritual</div><div class="cat-count">185+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.2s"><div class="cat-icon">🎭</div><div class="cat-name">Fiction</div><div class="cat-count">500+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.25s"><div class="cat-icon">🔬</div><div class="cat-name">Science</div><div class="cat-count">140+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.3s"><div class="cat-icon">📚</div><div class="cat-name">Academic</div><div class="cat-count">400+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.35s"><div class="cat-icon">👶</div><div class="cat-name">Children</div><div class="cat-count">230+ books</div></a>
+      <a class="cat-card reveal" href="#books" style="transition-delay:.4s"><div class="cat-icon">🌍</div><div class="cat-name">History</div><div class="cat-count">160+ books</div></a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── BOOKS GRID ─── -->
+<section class="books-section" id="books">
+  <div class="books-inner">
+    <div class="reveal"><p class="section-eyebrow">Editor's picks</p><h2 class="section-title">Bestselling <em>titles</em></h2></div>
+    <div class="books-grid">
+
+      <!-- 1. Atomic Habits -->
+      <div class="book-card reveal" style="transition-delay:.04s">
+        <div class="book-cover-area" style="background:#1c2a4a;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#2d3f6e"/>
+            <rect x="8" y="8" width="104" height="164" rx="3" fill="#1c2a4a" stroke="#4a6fa5" stroke-width="1"/>
+            <text x="60" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#e8c96a">ATOMIC</text>
+            <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#e8c96a">HABITS</text>
+            <rect x="18" y="72" width="84" height="1.5" fill="#4a6fa5" opacity="0.6"/>
+            <circle cx="60" cy="112" r="24" fill="none" stroke="#4a9fd4" stroke-width="2"/>
+            <circle cx="60" cy="112" r="15" fill="none" stroke="#4a9fd4" stroke-width="1.5"/>
+            <circle cx="60" cy="112" r="6" fill="#4a9fd4"/>
+            <line x1="60" y1="84" x2="60" y2="89" stroke="#4a9fd4" stroke-width="2"/>
+            <line x1="60" y1="135" x2="60" y2="140" stroke="#4a9fd4" stroke-width="2"/>
+            <line x1="32" y1="112" x2="37" y2="112" stroke="#4a9fd4" stroke-width="2"/>
+            <line x1="83" y1="112" x2="88" y2="112" stroke="#4a9fd4" stroke-width="2"/>
+            <text x="60" y="162" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#a0b4cc">James Clear</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge">Bestseller</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Self Help</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">Atomic Habits</div>
+          <div class="book-author">James Clear</div>
+          <div class="book-price-row"><span class="book-price">₹399</span><span class="book-price-orig">₹599</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Atomic%20Habits" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 2. Rich Dad Poor Dad -->
+      <div class="book-card reveal" style="transition-delay:.08s">
+        <div class="book-cover-area" style="background:#0a2e0a;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#1a5c1a"/>
+            <rect x="6" y="6" width="108" height="168" rx="3" fill="#0d3d0d"/>
+            <text x="60" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#f5c518">RICH DAD</text>
+            <text x="60" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#f5c518">POOR DAD</text>
+            <rect x="20" y="62" width="80" height="1.5" fill="#f5c518" opacity="0.5"/>
+            <text x="60" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#c8e6c9">What the Rich Teach</text>
+            <text x="60" y="93" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#c8e6c9">Their Kids About Money</text>
+            <rect x="36" y="106" width="48" height="48" rx="4" fill="none" stroke="#f5c518" stroke-width="1.5"/>
+            <text x="60" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#f5c518">$</text>
+            <text x="60" y="168" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#81c784">Robert T. Kiyosaki</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge" style="background:#c9a84c;color:#1a1208;">Finance</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Finance</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">Rich Dad Poor Dad</div>
+          <div class="book-author">Robert T. Kiyosaki</div>
+          <div class="book-price-row"><span class="book-price">₹349</span><span class="book-price-orig">₹499</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Rich%20Dad%20Poor%20Dad" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 3. The Power of Now -->
+      <div class="book-card reveal" style="transition-delay:.12s">
+        <div class="book-cover-area" style="background:#3d2a0a;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#6b4c1e"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#3d2a0a"/>
+            <circle cx="60" cy="76" r="34" fill="none" stroke="#e8c96a" stroke-width="1.5" opacity="0.5"/>
+            <circle cx="60" cy="76" r="22" fill="none" stroke="#e8c96a" stroke-width="1.5" opacity="0.7"/>
+            <circle cx="60" cy="76" r="10" fill="#e8c96a" opacity="0.85"/>
+            <line x1="60" y1="38" x2="60" y2="46" stroke="#e8c96a" stroke-width="2" opacity="0.7"/>
+            <line x1="60" y1="106" x2="60" y2="114" stroke="#e8c96a" stroke-width="2" opacity="0.7"/>
+            <line x1="22" y1="76" x2="30" y2="76" stroke="#e8c96a" stroke-width="2" opacity="0.7"/>
+            <line x1="90" y1="76" x2="98" y2="76" stroke="#e8c96a" stroke-width="2" opacity="0.7"/>
+            <text x="60" y="128" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="bold" fill="#e8c96a">THE POWER</text>
+            <text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="bold" fill="#e8c96a">OF NOW</text>
+            <text x="60" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#d4a76a">Eckhart Tolle</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge spiritual">Spiritual</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Spiritual</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">The Power of Now</div>
+          <div class="book-author">Eckhart Tolle</div>
+          <div class="book-price-row"><span class="book-price">₹449</span><span class="book-price-orig">₹650</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20The%20Power%20of%20Now" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 4. Think and Grow Rich -->
+      <div class="book-card reveal" style="transition-delay:.16s">
+        <div class="book-cover-area" style="background:#5a1a00;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#8b2500"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#5a1a00"/>
+            <rect x="14" y="14" width="92" height="152" rx="2" fill="none" stroke="#e8c96a" stroke-width="1" opacity="0.4"/>
+            <text x="60" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#e8c96a">THINK</text>
+            <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#e8c96a">&amp; GROW</text>
+            <text x="60" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#e8c96a">RICH</text>
+            <rect x="24" y="84" width="72" height="1.5" fill="#e8c96a" opacity="0.5"/>
+            <polygon points="60,100 72,122 48,122" fill="none" stroke="#e8c96a" stroke-width="1.5" opacity="0.8"/>
+            <polygon points="60,110 68,124 52,124" fill="#e8c96a" opacity="0.3"/>
+            <text x="60" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#f5a87e">Napoleon Hill</text>
+            <text x="60" y="162" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#c17050">Original Classic Edition</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge" style="background:#c9a84c;color:#1a1208;">Classic</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Self Help</div>
+          <div class="stars">★★★★☆</div>
+          <div class="book-title">Think and Grow Rich</div>
+          <div class="book-author">Napoleon Hill</div>
+          <div class="book-price-row"><span class="book-price">₹299</span><span class="book-price-orig">₹450</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Think%20and%20Grow%20Rich" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 5. Bhagavad Gita -->
+      <div class="book-card reveal" style="transition-delay:.20s">
+        <div class="book-cover-area" style="background:#1a3320;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#2e5c3e"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#1a3320"/>
+            <text x="60" y="32" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="#e8c96a">ॐ</text>
+            <rect x="20" y="40" width="80" height="1.5" fill="#e8c96a" opacity="0.5"/>
+            <text x="60" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="bold" fill="#e8c96a">BHAGAVAD</text>
+            <text x="60" y="75" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="bold" fill="#e8c96a">GITA</text>
+            <text x="60" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#e8c96a">As It Is</text>
+            <rect x="20" y="96" width="80" height="1.5" fill="#e8c96a" opacity="0.4"/>
+            <rect x="32" y="108" width="56" height="40" rx="2" fill="none" stroke="#e8c96a" stroke-width="1" opacity="0.6"/>
+            <line x1="60" y1="108" x2="60" y2="148" stroke="#e8c96a" stroke-width="0.8" opacity="0.4"/>
+            <line x1="32" y1="128" x2="88" y2="128" stroke="#e8c96a" stroke-width="0.8" opacity="0.4"/>
+            <text x="60" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#81c784">A.C. Bhaktivedanta Swami</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge spiritual">Spiritual</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Spiritual</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">Bhagavad Gita As It Is</div>
+          <div class="book-author">A.C. Bhaktivedanta Swami</div>
+          <div class="book-price-row"><span class="book-price">₹250</span><span class="book-price-orig">₹380</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Bhagavad%20Gita" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 6. The Psychology of Money -->
+      <div class="book-card reveal" style="transition-delay:.24s">
+        <div class="book-cover-area" style="background:#1a2e2e;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#2c4a4a"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#1a2e2e"/>
+            <text x="60" y="30" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#e8c96a">THE PSYCHOLOGY</text>
+            <text x="60" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#e8c96a">OF MONEY</text>
+            <rect x="20" y="52" width="80" height="1.5" fill="#4aa8a8" opacity="0.5"/>
+            <circle cx="60" cy="100" r="32" fill="none" stroke="#4aa8a8" stroke-width="1.5" opacity="0.5"/>
+            <path d="M60 72 Q80 86 74 100 Q68 114 60 100 Q52 86 46 100 Q40 114 60 128" stroke="#4aa8a8" stroke-width="2" fill="none" opacity="0.8"/>
+            <circle cx="60" cy="100" r="4" fill="#4aa8a8"/>
+            <text x="60" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#7ad4d4">Timeless Lessons on Wealth</text>
+            <text x="60" y="162" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#a0cccc">Morgan Housel</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge new">New</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Finance</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">The Psychology of Money</div>
+          <div class="book-author">Morgan Housel</div>
+          <div class="book-price-row"><span class="book-price">₹419</span><span class="book-price-orig">₹599</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Psychology%20of%20Money" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 7. The Alchemist -->
+      <div class="book-card reveal" style="transition-delay:.28s">
+        <div class="book-cover-area" style="background:#3d2800;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#7a5014"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#3d2800"/>
+            <circle cx="60" cy="68" r="26" fill="none" stroke="#e8c96a" stroke-width="1.5" opacity="0.7"/>
+            <path d="M44 58 Q60 40 76 58 Q84 72 60 84 Q36 72 44 58Z" fill="#e8c96a" opacity="0.2"/>
+            <path d="M48 60 L60 52 L72 60 L72 74 L60 82 L48 74Z" stroke="#e8c96a" stroke-width="1.2" fill="none" opacity="0.8"/>
+            <text x="60" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#e8c96a">THE</text>
+            <text x="60" y="124" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#e8c96a">ALCHEMIST</text>
+            <rect x="22" y="132" width="76" height="1.2" fill="#e8c96a" opacity="0.4"/>
+            <text x="60" y="150" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#d4a76a">A fable about following</text>
+            <text x="60" y="162" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#d4a76a">Paulo Coelho</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge" style="background:#c9a84c;color:#1a1208;">Fiction</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Fiction</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">The Alchemist</div>
+          <div class="book-author">Paulo Coelho</div>
+          <div class="book-price-row"><span class="book-price">₹299</span><span class="book-price-orig">₹450</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20The%20Alchemist" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- 8. Deep Work -->
+      <div class="book-card reveal" style="transition-delay:.32s">
+        <div class="book-cover-area" style="background:#20103a;">
+          <svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="180" rx="4" fill="#3d2070"/>
+            <rect x="7" y="7" width="106" height="166" rx="3" fill="#20103a"/>
+            <text x="60" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#e8c96a">DEEP</text>
+            <text x="60" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#e8c96a">WORK</text>
+            <rect x="20" y="66" width="80" height="1.5" fill="#9b7de8" opacity="0.5"/>
+            <rect x="28" y="78" width="64" height="8" rx="2" fill="#9b7de8" opacity="0.5"/>
+            <rect x="28" y="92" width="48" height="8" rx="2" fill="#9b7de8" opacity="0.35"/>
+            <rect x="28" y="106" width="56" height="8" rx="2" fill="#9b7de8" opacity="0.25"/>
+            <rect x="28" y="120" width="36" height="8" rx="2" fill="#9b7de8" opacity="0.15"/>
+            <text x="60" y="150" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#c0a8f0">Rules for focused success</text>
+            <text x="60" y="164" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#b090e8">Cal Newport</text>
+          </svg>
+          <div class="book-shine"></div>
+          <span class="book-badge new">New</span>
+        </div>
+        <div class="book-info">
+          <div class="book-cat">Productivity</div>
+          <div class="stars">★★★★★</div>
+          <div class="book-title">Deep Work</div>
+          <div class="book-author">Cal Newport</div>
+          <div class="book-price-row"><span class="book-price">₹379</span><span class="book-price-orig">₹550</span></div>
+          <a class="book-card-btn" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Deep%20Work" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRINTING ─── -->
+<section class="print-section" id="printing">
+  <div class="print-inner">
+    <div class="reveal-left">
+      <p class="print-eyebrow">Professional printing</p>
+      <h2 class="print-title">Crystal-clear prints,<br>any size you need</h2>
+      <p class="print-sub">From technical architectural drawings to vibrant A0 posters — same-day printing available. WhatsApp your file and collect in 30 minutes.</p>
+      <div class="print-sizes">
+        <div class="print-size active"><div class="print-size-label">A0</div><div class="print-size-desc">841×1189</div></div>
+        <div class="print-size"><div class="print-size-label">A1</div><div class="print-size-desc">594×841</div></div>
+        <div class="print-size"><div class="print-size-label">A2</div><div class="print-size-desc">420×594</div></div>
+        <div class="print-size"><div class="print-size-label">A3</div><div class="print-size-desc">297×420</div></div>
+        <div class="print-size"><div class="print-size-label">A4</div><div class="print-size-desc">210×297</div></div>
+      </div>
+      <div class="print-features">
+        <div class="print-feat"><div class="print-feat-icon">✓</div>Colour &amp; Black/White printing</div>
+        <div class="print-feat"><div class="print-feat-icon">✓</div>Glossy, matte &amp; satin finishes</div>
+        <div class="print-feat"><div class="print-feat-icon">✓</div>Lamination &amp; spiral binding</div>
+        <div class="print-feat"><div class="print-feat-icon">✓</div>Bulk discounts up to 30%</div>
+        <div class="print-feat"><div class="print-feat-icon">✓</div>WhatsApp file → ready in 30 mins</div>
+      </div>
+    </div>
+    <div class="print-visual reveal">
+      <div class="paper-wrap">
+        <div class="paper-sheet p1"></div>
+        <div class="paper-sheet p2"></div>
+        <div class="paper-sheet p3">
+          <div class="paper-content">
+            <div class="paper-header">
+              <div class="paper-logo-dot"></div>
+              <div class="paper-logo-text">Prabhu Book House<br><span style="color:var(--muted);font-size:0.6rem;">Premium Print Services</span></div>
+            </div>
+            <div class="paper-line h"></div>
+            <div class="paper-line xl"></div><div class="paper-line lg"></div>
+            <div class="paper-line md"></div><div class="paper-line xl"></div>
+            <div class="paper-line sm"></div><div class="paper-line lg"></div>
+            <div class="paper-line xl"></div><div class="paper-line md"></div>
+            <div class="paper-line lg"></div><div class="paper-line sm"></div><div class="paper-line xl"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATIONERY ─── -->
+<section class="stationery-section" id="stationery">
+  <div class="stat-inner">
+    <div class="reveal"><p class="section-eyebrow">Study essentials</p><h2 class="section-title">Everything you need to <em>create</em></h2></div>
+    <div class="stat-grid">
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Pens" target="_blank" style="transition-delay:.05s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400&q=80" alt="Pens" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Premium Pens</div><div class="stat-card-sub">Ball point, gel, fountain &amp; ink pens</div><div class="stat-card-price">From ₹15</div></div>
+      </a>
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Colour%20Pencils" target="_blank" style="transition-delay:.1s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400&q=80" alt="Colour Pencils" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Colour Pencils</div><div class="stat-card-sub">12, 24, 36 &amp; 48 shades sets</div><div class="stat-card-price">From ₹75</div></div>
+      </a>
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Crayons" target="_blank" style="transition-delay:.15s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Crayons" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Crayons</div><div class="stat-card-sub">Wax, oil &amp; watercolour crayons</div><div class="stat-card-price">From ₹60</div></div>
+      </a>
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Sketch%20Pens" target="_blank" style="transition-delay:.2s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=400&q=80" alt="Sketch Pens" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Sketch Pens &amp; Markers</div><div class="stat-card-sub">Washable &amp; permanent sets</div><div class="stat-card-price">From ₹99</div></div>
+      </a>
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Notebooks" target="_blank" style="transition-delay:.25s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400&q=80" alt="Notebooks" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Notebooks &amp; Diaries</div><div class="stat-card-sub">Ruled, blank, dot-grid &amp; spiral</div><div class="stat-card-price">From ₹45</div></div>
+      </a>
+      <a class="stat-card reveal" href="https://wa.me/919876543210?text=I'm%20interested%20in%20Art%20Supplies" target="_blank" style="transition-delay:.3s">
+        <div class="stat-card-img"><img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&q=80" alt="Art Supplies" loading="lazy"></div>
+        <div class="stat-card-info"><div class="stat-card-name">Art Supplies</div><div class="stat-card-sub">Paints, brushes, palettes &amp; canvas</div><div class="stat-card-price">From ₹120</div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testimonials" id="about">
+  <div class="test-inner">
+    <div class="reveal"><p class="section-eyebrow">What readers say</p><h2 class="section-title">Loved by <em>book lovers</em></h2></div>
+    <div class="test-grid">
+      <div class="test-card reveal" style="transition-delay:.05s">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">The curation is incredible — found Atomic Habits and three gems I never knew I needed. A1 printing done in under an hour. Brilliant service!</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="Priya" loading="lazy">
+          <div><div class="test-name">Priya Sharma</div><div class="test-role">Architecture Student</div></div>
+        </div>
+      </div>
+      <div class="test-card reveal" style="transition-delay:.12s">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">Best bookstore in Bengaluru, no contest. The spiritual books section is massive and the staff really knows their recommendations. My go-to forever.</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Rahul" loading="lazy">
+          <div><div class="test-name">Rahul Mehta</div><div class="test-role">MBA Student, IIM</div></div>
+        </div>
+      </div>
+      <div class="test-card reveal" style="transition-delay:.20s">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-quote">Ordered stationery for my entire class via WhatsApp — crayons, colour pencils, sketch pens — delivered same evening. Prices are truly unbeatable!</p>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80" alt="Anjali" loading="lazy">
+          <div><div class="test-name">Anjali Reddy</div><div class="test-role">Primary School Teacher</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta-section" id="contact">
+  <div class="cta-inner">
+    <p class="cta-eyebrow">Get in touch</p>
+    <h2 class="cta-title">Ready to find your next favourite book?</h2>
+    <p class="cta-sub">Reach us on WhatsApp for instant help, bulk orders, printing quotes, or a book recommendation. We're here 9 AM – 9 PM every day.</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/919876543210?text=Hi%20Prabhu%20Book%20House!%20I'd%20like%20to%20enquire." target="_blank" class="btn-wa">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Chat on WhatsApp
+      </a>
+      <a href="mailto:prabhubookhouse@gmail.com?subject=Enquiry%20from%20Website" class="btn-mail">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+        Send an Email
+      </a>
+    </div>
+    <div class="contact-info">
+      <div class="contact-item">📍 <span><strong>MG Road, Bengaluru</strong> – 560001</span></div>
+      <div class="contact-item">📞 <span><strong>+91 98765 43210</strong></span></div>
+      <div class="contact-item">🕐 <span><strong>Mon–Sun:</strong> 9:00 AM – 9:00 PM</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Prabhu <span>Book</span> House</div>
+        <div class="footer-brand-sub">Books · Printing · Stationery</div>
+        <p class="footer-brand-desc">Bengaluru's most-loved bookstore since 2014. Curated books, premium stationery and professional printing — all in one place.</p>
+        <div class="footer-contact">
+          <div class="footer-contact-item">📍 MG Road, Bengaluru – 560001</div>
+          <div class="footer-contact-item">📞 +91 98765 43210</div>
+          <div class="footer-contact-item">✉️ prabhubookhouse@gmail.com</div>
+          <div class="footer-contact-item">🕐 Mon–Sun: 9:00 AM – 9:00 PM</div>
+        </div>
+      </div>
+      <div>
+        <div class="footer-heading">Books</div>
+        <ul class="footer-links">
+          <li><a href="#">Self Help</a></li><li><a href="#">Finance &amp; Business</a></li>
+          <li><a href="#">Spiritual</a></li><li><a href="#">Fiction</a></li>
+          <li><a href="#">Academic</a></li><li><a href="#">Children's</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Services</div>
+        <ul class="footer-links">
+          <li><a href="#">A0–A4 Printing</a></li><li><a href="#">Colour Printing</a></li>
+          <li><a href="#">Lamination</a></li><li><a href="#">Binding</a></li>
+          <li><a href="#">Bulk Orders</a></li><li><a href="#">Home Delivery</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Stationery</div>
+        <ul class="footer-links">
+          <li><a href="#">Pens &amp; Pencils</a></li><li><a href="#">Crayons &amp; Colours</a></li>
+          <li><a href="#">Notebooks</a></li><li><a href="#">Art Supplies</a></li>
+          <li><a href="#">Markers &amp; Sketch Pens</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 Prabhu Book House. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="https://wa.me/919876543210" target="_blank">WhatsApp</a>
+        <a href="mailto:prabhubookhouse@gmail.com">Email</a>
+        <a href="#">Instagram</a><a href="#">Facebook</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING WA -->
+<a class="whatsapp-float" href="https://wa.me/919876543210?text=Hi%20Prabhu%20Book%20House!" target="_blank" title="Chat on WhatsApp">
+  <div class="wa-pulse"></div>
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+
+<script>
+// Loader
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hide');},2100);});
+
+// Nav scroll + progress
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>40);
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  document.getElementById('progressLine').style.width=pct+'%';
+});
+
+// Print sizes
+document.querySelectorAll('.print-size').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.print-size').forEach(e=>e.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.08});
+document.querySelectorAll('.reveal,.reveal-left').forEach(el=>obs.observe(el));
+
+// Counter animation
+function animCount(el,target,suffix){
+  let start=null;const dur=1600;
+  const step=ts=>{
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(ease*target).toLocaleString()+suffix;
+    if(p<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const cobs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const t=parseInt(e.target.dataset.target);
+      animCount(e.target,t,t===10?' yrs':'+');
+      cobs.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-target]').forEach(el=>cobs.observe(el));
+
+// Subtle 3-D tilt on book cards
+document.querySelectorAll('.book-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width-0.5)*10;
+    const y=((e.clientY-r.top)/r.height-0.5)*10;
+    card.style.transform=`translateY(-8px) perspective(700px) rotateY(${x}deg) rotateX(${-y}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';});
+});
+</script>
+</body>
+</html>
